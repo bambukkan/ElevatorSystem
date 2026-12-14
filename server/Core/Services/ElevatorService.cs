@@ -1,46 +1,131 @@
 
 public class ElevatorService
 {
-    public void PickFloor(ElevatorEntity elevator,int pickFloor)
+    //пока просто заглушки
+    public static int minFloor {get;set;} = 1;
+    public static int maxFloor {get;set;} = 16;
+    public void Step(ElevatorEntity elevator)
     {
-        elevator.TargetFloors.Add(pickFloor);
-        if(elevator.Direction == Direction.Nowhere) // тобишь случай когда не выбрали на какой этаж ехать
+        if(elevator.State != ElevatorCondition.Maintenance){
+            if(elevator.State == ElevatorCondition.Idle)
+            {
+                if (elevator.TargetFloors.Contains(elevator.CurrentFloor))
+                {
+                    elevator.State = ElevatorCondition.DoorsOpening;
+                    elevator.TargetFloors.Remove(elevator.CurrentFloor);
+                }
+                else if(elevator.TargetFloors.Count > 0)
+                {
+                    Run(elevator);
+                }
+            }
+            else if(elevator.State == ElevatorCondition.Moving)
+            {
+                if(elevator.Direction == Direction.Up){elevator.CurrentFloor++;}
+                if(elevator.Direction == Direction.Down){elevator.CurrentFloor--;}
+                if (elevator.TargetFloors.Contains(elevator.CurrentFloor))
+                {
+                    elevator.State = ElevatorCondition.DoorsOpening;
+                    elevator.TargetFloors.Remove(elevator.CurrentFloor);
+                }
+            }
+            else if(elevator.State == ElevatorCondition.DoorsOpening)
+            {
+                elevator.State = ElevatorCondition.DoorsOpen;
+            }
+            else if(elevator.State == ElevatorCondition.DoorsOpen)
+            {
+                elevator.State = ElevatorCondition.DoorsClosing;
+            }
+            else if(elevator.State == ElevatorCondition.DoorsClosing)
+            {
+                if(elevator.TargetFloors.Count == 0)
+                {
+                    elevator.State = ElevatorCondition.Idle;
+                    elevator.Direction = Direction.Nowhere;
+                }
+                else
+                {
+                    Run(elevator);
+                }
+            }
+        }
+    }
+    public void Run(ElevatorEntity elevator) // запуск лифта в движение
+    {
+        elevator.State = ElevatorCondition.Moving;
+        if(elevator.Direction == Direction.Up)
         {
-            if(pickFloor > elevator.CurrentFloor)
+            if(!elevator.TargetFloors.Any(tf => tf > elevator.CurrentFloor))
+            {
+                elevator.Direction = Direction.Down;
+            }
+        }
+        else if(elevator.Direction == Direction.Down)
+        {
+            if(!elevator.TargetFloors.Any(tf => tf < elevator.CurrentFloor))
+            {
+                elevator.Direction = Direction.Up;
+            }
+        }
+        else
+        {
+            if(elevator.TargetFloors.FirstOrDefault() > elevator.CurrentFloor)
             {
                 elevator.Direction = Direction.Up;
             }
             else
             {
                 elevator.Direction = Direction.Down;
-                
-            }    
+            }
+        }
+    }
+    public void ChangeToMaintenance(ElevatorEntity elevator)
+    {
+        elevator.TargetFloors.Clear();
+        if(elevator.State == ElevatorCondition.DoorsClosing ||
+        elevator.State == ElevatorCondition.DoorsOpening ||
+        elevator.State == ElevatorCondition.DoorsOpen)
+        {      
+            while(elevator.State != ElevatorCondition.Idle)
+            {
+                Step(elevator);
+            }
+           
+        }
+        elevator.State = ElevatorCondition.Maintenance;
+        elevator.Direction = Direction.Nowhere;
+    }
+    public void ChangeFromMaintenance(ElevatorEntity elevator)
+    {
+        if(elevator.State == ElevatorCondition.Maintenance)
+        {
+            elevator.State = ElevatorCondition.Idle;
+        }
+        else
+        {
+            throw new("Лифт не в ремонте");
         }
     }
     public void CallElevator(ElevatorEntity elevator, // это вызов лифта снаружи с какого то этажа
         int callFloor)
     {
-        if(callFloor == elevator.CurrentFloor)
-        {
-            Arrived(elevator);
-        }
-        else
-        {
-            elevator.TargetFloors.Add(callFloor);
-        }
-
+        AddTarget(elevator, callFloor);
     }
-
-    public void Arrived(ElevatorEntity elevator) // что происходит когда прибыл лифт
+    public void PickFloor(ElevatorEntity elevator,int pickFloor)
     {
-        elevator.State = ElevatorCondition.DoorsOpening;
-        Thread.Sleep(1);
-        elevator.State = ElevatorCondition.DoorsOpen;
-        Thread.Sleep(1);
-        elevator.State = ElevatorCondition.DoorsClosing;
-        if (elevator.TargetFloors.Contains(elevator.CurrentFloor))
+        AddTarget(elevator, pickFloor);
+    }
+    private void AddTarget(ElevatorEntity elevator,int floor)
+    {
+        if(elevator.State == ElevatorCondition.Maintenance)
         {
-            elevator.TargetFloors.Remove(elevator.CurrentFloor);
+            throw new("Лифт в ремонте");
         }
+        if(floor < minFloor || floor > maxFloor)
+        {
+            throw new(); // заглушка
+        }
+        elevator.TargetFloors.Add(floor);
     }
 }
