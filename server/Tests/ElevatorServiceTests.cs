@@ -36,4 +36,32 @@ public class ElevatorServiceTests
         Assert.Equal(ElevatorCondition.DoorsOpening,elevator.State);
         Assert.Equal(1,elevator.CurrentFloor);
     }
+    [Fact]
+    public void DoorsOpeningAfterClosing()
+    {
+        var service = new  ElevatorService();
+        var elevator = new ElevatorEntity(){ Id = Guid.NewGuid(),
+        CurrentFloor = 3 };
+
+        service.CallElevator(elevator,4);
+        service.Step(elevator); 
+        service.Step(elevator); // 4
+        service.Step(elevator); 
+        service.Step(elevator); //doorsclosing
+        Assert.Equal(ElevatorCondition.DoorsClosing, elevator.State);
+        service.CallElevator(elevator,4);
+        service.Step(elevator); 
+
+        Assert.Equal(ElevatorCondition.DoorsOpening,elevator.State);
+        Assert.Equal(4,elevator.CurrentFloor);
+    }
+    [Fact]
+    public void CallElevatorWhenStateMaintenance()
+    {
+        var service = new  ElevatorService();
+        var elevator = new ElevatorEntity(){ Id = Guid.NewGuid(),
+        State = ElevatorCondition.Maintenance };
+
+        Assert.Throws<Exception>(() => service.CallElevator(elevator,3));
+    }
 }

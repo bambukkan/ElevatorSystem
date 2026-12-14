@@ -46,7 +46,14 @@ public class ElevatorService
                 }
                 else
                 {
-                    Run(elevator);
+                    if (elevator.TargetFloors.Contains(elevator.CurrentFloor))
+                    {
+                        elevator.State = ElevatorCondition.DoorsOpening;
+                        elevator.TargetFloors.Remove(elevator.CurrentFloor);
+                    }
+                    else{
+                        Run(elevator);
+                    }
                 }
             }
         }
