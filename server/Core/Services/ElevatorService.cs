@@ -1,9 +1,13 @@
 
+using Microsoft.Extensions.Options;
+
 public class ElevatorService
 {
-    //пока просто заглушки
-    public static int minFloor {get;set;} = 1;
-    public static int maxFloor {get;set;} = 16;
+    private readonly BuildingOptions buildingOptions;
+    public ElevatorService(IOptions<BuildingOptions> _buildingOptions)
+    {
+        buildingOptions = _buildingOptions.Value;
+    }
     public void Step(ElevatorEntity elevator)
     {
         if(elevator.State != ElevatorCondition.Maintenance){
@@ -129,7 +133,7 @@ public class ElevatorService
         {
             throw new("Лифт в ремонте");
         }
-        if(floor < minFloor || floor > maxFloor)
+        if(floor < buildingOptions.MinFloor || floor > buildingOptions.MaxFloor)
         {
             throw new(); // заглушка
         }

@@ -1,9 +1,16 @@
 
+using Microsoft.Extensions.Options;
+
 public class DispatcherService
 {
+    private readonly BuildingOptions buildingOptions;
+    public DispatcherService(IOptions<BuildingOptions> _buildingOptions)
+    {
+        buildingOptions = _buildingOptions.Value;
+    }
     public void ElevatorSelection(DispatcherEntity dispatcher, int targetFloor)
     {
-        if(targetFloor > ElevatorService.maxFloor ||  targetFloor < ElevatorService.minFloor)
+        if(targetFloor > buildingOptions.MaxFloor ||  targetFloor < buildingOptions.MinFloor)
         {
             throw new Exception("Целевой этаж не находится в нужном диапазоне этажей");
         }
