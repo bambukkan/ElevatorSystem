@@ -3,6 +3,7 @@ using System.Threading.Channels;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddControllers();
 
 builder.Services.Configure<BuildingOptions>(builder.Configuration.GetSection("BuildingOptions"));
 
@@ -33,5 +34,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapControllers();
 
 app.Run();

@@ -27,50 +27,52 @@ public class ElevatorWorker : BackgroundService
 
         while(await timer.WaitForNextTickAsync(stoppingToken))
         {
-            while(reader.TryRead(out var command))
-            {
-                try{
-                    switch (command)
+            lock(dispatcher.SyncLock){
+                while(reader.TryRead(out var command))
+                {
+                    try{
+                        switch (command)
+                        {
+                            case ChangeToMaintenance cmd:
+                                var elevator = dispatcher.Elevators.FirstOrDefault(e => e.Id == cmd.ElevatorId);
+                                if(elevator == null)
+                                {
+                                    throw new Exception("Лифта не существует");
+                                }
+                                elevatorService.ChangeToMaintenance(elevator);
+                                break;
+                            case ChangeFromMaintenance cmd:
+                                elevator = dispatcher.Elevators.FirstOrDefault(e => e.Id == cmd.ElevatorId);
+                                if(elevator == null)
+                                {
+                                    throw new Exception("Лифта не существует");
+                                }
+                                elevatorService.ChangeFromMaintenance(elevator);
+                                break;
+                            case CallElevator cmd:
+                                dispatcherService.ElevatorSelection(dispatcher,cmd.CallFloor);
+                                break;
+                            case PickFloor cmd:
+                                elevator = dispatcher.Elevators.FirstOrDefault(e => e.Id == cmd.ElevatorId);
+                                if(elevator == null)
+                                {
+                                    throw new Exception("Лифта не существует");
+                                }
+                                elevatorService.PickFloor(elevator,cmd.Floor);
+                                break;
+                            default:
+                                throw new Exception("Данной команды не существует");
+                        }
+                    }
+                    catch(Exception ex)
                     {
-                        case ChangeToMaintenance cmd:
-                            var elevator = dispatcher.Elevators.FirstOrDefault(e => e.Id == cmd.ElevatorId);
-                            if(elevator == null)
-                            {
-                                throw new Exception("Лифта не существует");
-                            }
-                            elevatorService.ChangeToMaintenance(elevator);
-                            break;
-                        case ChangeFromMaintenance cmd:
-                            elevator = dispatcher.Elevators.FirstOrDefault(e => e.Id == cmd.ElevatorId);
-                            if(elevator == null)
-                            {
-                                throw new Exception("Лифта не существует");
-                            }
-                            elevatorService.ChangeFromMaintenance(elevator);
-                            break;
-                        case CallElevator cmd:
-                            dispatcherService.ElevatorSelection(dispatcher,cmd.CallFloor);
-                            break;
-                        case PickFloor cmd:
-                            elevator = dispatcher.Elevators.FirstOrDefault(e => e.Id == cmd.ElevatorId);
-                            if(elevator == null)
-                            {
-                                throw new Exception("Лифта не существует");
-                            }
-                            elevatorService.PickFloor(elevator,cmd.Floor);
-                            break;
-                        default:
-                            throw new Exception("Данной команды не существует");
+                        logger.LogWarning(ex, "Ошибка при обработке {Command}", command);
                     }
                 }
-                catch(Exception ex)
+                foreach(var elevator in dispatcher.Elevators)
                 {
-                    logger.LogWarning(ex, "Ошибка при обработке {Command}", command);
+                    elevatorService.Step(elevator);
                 }
-            }
-            foreach(var elevator in dispatcher.Elevators)
-            {
-                elevatorService.Step(elevator);
             }
         }
     }
