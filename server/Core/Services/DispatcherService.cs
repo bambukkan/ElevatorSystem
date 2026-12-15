@@ -4,9 +4,12 @@ using Microsoft.Extensions.Options;
 public class DispatcherService
 {
     private readonly BuildingOptions buildingOptions;
-    public DispatcherService(IOptions<BuildingOptions> _buildingOptions)
+    private readonly ElevatorService elevatorService;
+    public DispatcherService(IOptions<BuildingOptions> _buildingOptions,
+        ElevatorService _elevatorService)
     {
         buildingOptions = _buildingOptions.Value;
+        elevatorService = _elevatorService;
     }
     public void ElevatorSelection(DispatcherEntity dispatcher, int targetFloor)
     {
@@ -68,6 +71,6 @@ public class DispatcherService
         {
             throw new Exception("Все элеваторы находятся в ремонте");
         }
-        bestElevator.TargetFloors.Add(targetFloor);
+        elevatorService.CallElevator(bestElevator,targetFloor);
     }
 }

@@ -25,6 +25,8 @@ builder.Services.AddSingleton(_ => new DispatcherEntity
 builder.Services.AddSingleton<ElevatorService>(); 
 builder.Services.AddSingleton<DispatcherService>();
 
+builder.Services.AddHostedService<ElevatorWorker>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

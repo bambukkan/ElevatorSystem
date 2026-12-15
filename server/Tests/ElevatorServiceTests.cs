@@ -1,9 +1,14 @@
+using Microsoft.Extensions.Options;
+
 public class ElevatorServiceTests
 {
+    private static ElevatorService CreateService() =>
+        new(Options.Create(new BuildingOptions { MinFloor = 1, MaxFloor = 16 }));
+
     [Fact]
     public void First_one_floor_called_then_second_floor()
     {
-        var service = new  ElevatorService();
+        var service = CreateService();
         var elevator = new ElevatorEntity(){ Id = Guid.NewGuid() };
 
         service.CallElevator(elevator,4);
@@ -18,7 +23,7 @@ public class ElevatorServiceTests
     [Fact]
     public void first_up_then_down()
     {
-        var service = new  ElevatorService();
+        var service = CreateService();
         var elevator = new ElevatorEntity(){ Id = Guid.NewGuid(),
         CurrentFloor = 3 };
 
@@ -39,7 +44,7 @@ public class ElevatorServiceTests
     [Fact]
     public void DoorsOpeningAfterClosing()
     {
-        var service = new  ElevatorService();
+        var service = CreateService();
         var elevator = new ElevatorEntity(){ Id = Guid.NewGuid(),
         CurrentFloor = 3 };
 
@@ -58,7 +63,7 @@ public class ElevatorServiceTests
     [Fact]
     public void CallElevatorWhenStateMaintenance()
     {
-        var service = new  ElevatorService();
+        var service = CreateService();
         var elevator = new ElevatorEntity(){ Id = Guid.NewGuid(),
         State = ElevatorCondition.Maintenance };
 
